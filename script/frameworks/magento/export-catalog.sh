@@ -226,10 +226,10 @@ SELECT
     ) AS 'Special Price',
 
     CONCAT(@final_domain, 'media/catalog/product', 
-        COALESCE(
+        NULLIF(COALESCE(
             (SELECT value FROM catalog_product_entity_varchar WHERE entity_id = e.entity_id AND attribute_id = @a_img AND store_id = @target_store),
             (SELECT value FROM catalog_product_entity_varchar WHERE entity_id = e.entity_id AND attribute_id = @a_img AND store_id = 0)
-        )
+        ), 'no_selection')
     ) AS 'Main Image URL',
 
     (SELECT GROUP_CONCAT(DISTINCT CONCAT(@final_domain, 'media/catalog/product', mg.value) SEPARATOR ', ') 
