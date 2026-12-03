@@ -76,11 +76,15 @@ if [ -z "${APP_NAME}" ] || [ -z "${EXPECTED_USER}" ] || [ -z "${PHP_VER}" ] ||  
 fi
 
 
-##
+## both are already loaded by this run: if the pull changes them, the deploy would carry on with the old version
 fxTitle "#️⃣ Pre-pull hashing"
 echo "Hashing the sourcing script ##${0}##"
-DEPLOY_SCRIPT_PREPULL_HASH=`md5sum $0 | awk '{ print $1 }'`
+DEPLOY_SCRIPT_PREPULL_HASH=$(fxHashFile "$0")
 echo "Hash: $DEPLOY_SCRIPT_PREPULL_HASH"
+
+echo "Hashing ##${SCRIPT_DIR}script_begin.sh##"
+DEPLOY_SCRIPT_BEGIN_PREPULL_HASH=$(fxHashFile "${SCRIPT_DIR}script_begin.sh")
+echo "Hash: $DEPLOY_SCRIPT_BEGIN_PREPULL_HASH"
 
 
 ## the deploy must not carry on (composer, migrations, ...) against the old revision
@@ -92,15 +96,21 @@ sudo -u ${EXPECTED_USER} -H git -C "${PROJECT_DIR}" config core.fileMode false
 
 fxTitle "#️⃣ Post-pull hashing"
 echo "Hashing the sourcing script ##${0}##"
-DEPLOY_SCRIPT_POSTPULL_HASH=`md5sum $0 | awk '{ print $1 }'`
+DEPLOY_SCRIPT_POSTPULL_HASH=$(fxHashFile "$0")
 echo "Hash: $DEPLOY_SCRIPT_POSTPULL_HASH"
 
-if [ "${DEPLOY_SCRIPT_PREPULL_HASH}" != "${DEPLOY_SCRIPT_POSTPULL_HASH}" ] && [ ! -z "${LOCKFILE}" ]; then
-  rm -f "${LOCKFILE}"
-fi
+echo "Hashing ##${SCRIPT_DIR}script_begin.sh##"
+DEPLOY_SCRIPT_BEGIN_POSTPULL_HASH=$(fxHashFile "${SCRIPT_DIR}script_begin.sh")
+echo "Hash: $DEPLOY_SCRIPT_BEGIN_POSTPULL_HASH"
 
-if [ "${DEPLOY_SCRIPT_PREPULL_HASH}" != "${DEPLOY_SCRIPT_POSTPULL_HASH}" ]; then
-  fxCatastrophicError "The deploy script has been updated by the pull! Please run it again!"
+if [ "${DEPLOY_SCRIPT_PREPULL_HASH}" != "${DEPLOY_SCRIPT_POSTPULL_HASH}" ] || [ "${DEPLOY_SCRIPT_BEGIN_PREPULL_HASH}" != "${DEPLOY_SCRIPT_BEGIN_POSTPULL_HASH}" ]; then
+
+  ## the lock goes first, or it would block the re-run. removeLock, not rm: lockCheck adds .lock to the name
+  if [ ! -z "${LOCKFILE}" ]; then
+    removeLock "${LOCKFILE}"
+  fi
+
+  fxCatastrophicError "The deploy script or script_begin.sh has been updated by the pull! Please run it again!"
 fi
 
 
