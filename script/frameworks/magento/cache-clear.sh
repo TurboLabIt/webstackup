@@ -159,10 +159,17 @@ wsuComposer install
 # ⚠️ Don't put this behind a `FAST_CACHE_CLEAR` check: `wsuComposer install` above always runs, so a fast
 # deploy which happens to change composer.lock would reinstall the patched packages and silently leave
 # vendor/ unpatched. The dry-runs below cost milliseconds, there is nothing to save by skipping them.
+#
+# To skip the patching, set `MAGENTO_DISABLE_APPLY_HOTFIX=1` in your project `script_begin.sh`
+# (the patch status below still runs).
 MAGENTO_HOTFIX_DIR="${MAGENTO_DIR}m2-hotfixes"
 fxTitle "🩹 Applying Adobe hotfixes from ##${MAGENTO_HOTFIX_DIR}##..."
 
-if [ -d "${MAGENTO_HOTFIX_DIR}" ]; then
+if [ "${MAGENTO_DISABLE_APPLY_HOTFIX}" = 1 ]; then
+
+  fxInfo "MAGENTO_DISABLE_APPLY_HOTFIX is set, skipping 🦘"
+
+elif [ -d "${MAGENTO_HOTFIX_DIR}" ]; then
 
   cd "${MAGENTO_DIR}"
 
