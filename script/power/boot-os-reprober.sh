@@ -36,12 +36,16 @@ else
 fi
 
 
+fxTitle "🧹 Removing the grub-windows.sh files (if any)..."
+rm -fv /etc/grub.d/40_webstackup_windows /etc/default/grub.d/webstackup_disable-os-prober.cfg
+
+
 fxTitle "📂 Creating /etc/default/grub.d..."
 mkdir -p /etc/default/grub.d
 
 
-fxTitle "📝 Writing /etc/default/grub.d/dual-boot.cfg..."
-printf 'GRUB_DISABLE_OS_PROBER=false\nGRUB_TIMEOUT_STYLE=menu\nGRUB_TIMEOUT=5\n' | tee /etc/default/grub.d/dual-boot.cfg
+fxTitle "📝 Writing /etc/default/grub.d/webstackup_dual-boot.cfg..."
+printf 'GRUB_DISABLE_OS_PROBER=false\nGRUB_TIMEOUT_STYLE=menu\nGRUB_TIMEOUT=5\n' | tee /etc/default/grub.d/webstackup_dual-boot.cfg
 
 
 fxTitle "🔄 Running update-grub..."
