@@ -20,6 +20,22 @@ fxHeader "🥾 Boot OS re-prober"
 rootCheck
 
 
+fxTitle "💿 Installing os-prober..."
+if [ -n "$(command -v os-prober)" ]; then
+
+  fxOK "Already installed"
+
+else
+
+  fxAptUpdate
+  apt install os-prober -y
+
+  if [ -z "$(command -v os-prober)" ]; then
+    fxCatastrophicError "os-prober was not installed (apt failure?)"
+  fi
+fi
+
+
 fxTitle "📂 Creating /etc/default/grub.d..."
 mkdir -p /etc/default/grub.d
 
