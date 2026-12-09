@@ -33,7 +33,9 @@ Group=root
 Restart=on-failure
 RestartSec=30
 WorkingDirectory=/var/www/my-app
-ExecStart=/var/www/my-app/scripts/run.sh
+## started by bash, so that a scripts/run.sh without the executable bit (e.g. tracked as 100644 in git)
+## still runs instead of failing with status=203/EXEC
+ExecStart=bash /var/www/my-app/scripts/run.sh
 
 [Install]
 WantedBy=multi-user.target
