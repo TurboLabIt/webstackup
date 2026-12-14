@@ -190,6 +190,14 @@ else
 fi
 
 
+fxTitle "Installing Python..."
+if [ "$INSTALL_PYTHON" = 1 ]; then
+  PYTHON_VER=${PYTHON_VER} bash ${WEBSTACKUP_SCRIPT_DIR}python/install.sh
+else
+  fxInfo "Skipped (disabled in config) 🦘"
+fi
+
+
 fxTitle "Installing ELASTICSEARCH..."
 if [ "$INSTALL_ELASTICSEARCH" = 1 ]; then
   source ${WEBSTACKUP_SCRIPT_DIR}elasticsearch/install.sh

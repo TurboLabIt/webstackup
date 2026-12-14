@@ -17,6 +17,7 @@ OPTIONS=(
   11 "💿  Redis"
   12 "💿  Postfix, OpenDKIM"
   13 "💿  PostgreSQL"
+  14 "💿  Python, uv"
 )
 
 source "/usr/local/turbolab.it/webstackup/script/base-gui.sh"
@@ -35,4 +36,5 @@ case $CHOICE in
   11)bash "${WEBSTACKUP_SCRIPT_DIR}redis/install.sh";;
   12)bash "${WEBSTACKUP_SCRIPT_DIR}postfix/install.sh";;
   13)bash "${WEBSTACKUP_SCRIPT_DIR}postgresql/install.sh";;
+  14)bash "${WEBSTACKUP_SCRIPT_DIR}python/install.sh";;
 esac
