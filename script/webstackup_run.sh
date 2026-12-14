@@ -6,7 +6,7 @@ OPTIONS=(
   2 "♻️   Web services re-load"
   3 "✔️   Self-update"
   4 "🐑   Git clone an existing app"
-  5 "🛢️   MySQL GUI (zzdb) ☰"
+  5 "🛢️   Database GUI (zzdb) ☰"
   6 "🔏   HTTPS certificates ☰"
   7 "👮   Webpermissions a directory"
   8 "🔑   Show webstackup SSH pub key"
