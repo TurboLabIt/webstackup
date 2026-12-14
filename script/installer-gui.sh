@@ -16,6 +16,7 @@ OPTIONS=(
   10 "💎  Gemma (on Ollama)"
   11 "💿  Redis"
   12 "💿  Postfix, OpenDKIM"
+  13 "💿  PostgreSQL"
 )
 
 source "/usr/local/turbolab.it/webstackup/script/base-gui.sh"
@@ -33,4 +34,5 @@ case $CHOICE in
   10)bash "${WEBSTACKUP_SCRIPT_DIR}ai/gemma-installer.sh";;
   11)bash "${WEBSTACKUP_SCRIPT_DIR}redis/install.sh";;
   12)bash "${WEBSTACKUP_SCRIPT_DIR}postfix/install.sh";;
+  13)bash "${WEBSTACKUP_SCRIPT_DIR}postgresql/install.sh";;
 esac

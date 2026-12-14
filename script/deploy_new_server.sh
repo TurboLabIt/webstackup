@@ -166,6 +166,14 @@ else
 fi
 
 
+fxTitle "Installing PostgreSQL..."
+if [ "$INSTALL_POSTGRESQL" = 1 ]; then
+  POSTGRESQL_VER=${POSTGRESQL_VER} bash ${WEBSTACKUP_SCRIPT_DIR}postgresql/install.sh
+else
+  fxInfo "Skipped (disabled in config) 🦘"
+fi
+
+
 fxTitle "Installing Varnish..."
 if [ "$INSTALL_VARNISH" = 1 ]; then
   source ${WEBSTACKUP_SCRIPT_DIR}varnish/install.sh
