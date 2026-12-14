@@ -116,6 +116,15 @@ apt install -y \
   php${PHP_VER}-mysql php${PHP_VER}-xml php${PHP_VER}-zip
 
 
+fxTitle "Installing the PostgreSQL extension..."
+## pg_lsclusters: postgresql-common, a dependency of every PostgreSQL server package. php-fpm is (re)started below
+if [ ! -z "$(command -v pg_lsclusters)" ]; then
+  apt install php${PHP_VER}-pgsql -y
+else
+  fxInfo "PostgreSQL not installed, skipping 🦘"
+fi
+
+
 fxTitle "Config path"
 FPM_CONF_FILE=/etc/php/${PHP_VER}/fpm/conf.d/30-webstackup-
 CLI_CONF_FILE=/etc/php/${PHP_VER}/cli/conf.d/30-webstackup-
