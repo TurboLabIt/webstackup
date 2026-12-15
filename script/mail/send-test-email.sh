@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+### SEND A TEST EMAIL BY WEBSTACKUP
+# https://github.com/TurboLabIt/webstackup/tree/master/script/mail/send-test-email.sh
+#
+# sudo apt update && sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/mail/send-test-email.sh | sudo bash
+#
 
 ## bash-fx
 if [ -f "/usr/local/turbolab.it/bash-fx/bash-fx.sh" ]; then
