@@ -8,6 +8,9 @@ PIMCORE_ECOMMERECE_BUNDLE_ENABLED=1
 ## Node.js apps only (react-router, strapi): the port the app listens on behind Nginx, set by my-app-template
 ## Keep it in sync with $proxy_pass_target in config/custom/nginx.conf (and with PORT in .env for Strapi)
 NODEJS_PORT=my-app-node-port
+## Python apps only: the port the app listens on behind Nginx, set by my-app-template. The app is started with
+## `python3 -m ${APP_NAME} --port ${PYTHON_PORT}`. Keep it in sync with $proxy_pass_target in config/custom/nginx.conf
+PYTHON_PORT=my-app-python-port
 ZZ_CMD_SUFFIX=0
 ## Cloudflare cache purge: CLOUDFLARE_API_KEY and CLOUDFLARE_ZONE_ID are secrets, set them in /etc/turbolab.it/cloudflare-my-app.conf
 

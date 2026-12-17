@@ -7,9 +7,11 @@
 # WSU_MAP_DOMAIN=my-shop.com
 # WSU_MAP_APP_NAME=my-shop
 # WSU_MAP_DEPLOY_TO_PATH=/var/www/$WSU_MAP_APP_NAME
-WSU_MAP_AVAILABLE_FRAMEWORKS=("none" "symfony" "wordpress" "magento" "pimcore" "react-router" "strapi")
+WSU_MAP_AVAILABLE_FRAMEWORKS=("none" "symfony" "wordpress" "magento" "pimcore" "react-router" "strapi" "python")
 # WSU_MAP_FRAMEWORK=one of these ☝☝☝☝
 # WSU_MAP_NODEJS_PORT=1337 (Node.js apps only; default: 1337 for strapi, 5173 for react-router)
+# WSU_MAP_PYTHON_PORT=8000 (Python apps only)
+# WSU_MAP_PYTHON_VERSION=3.15 (Python apps only; not used if the repository already has a .python-version)
 # WSU_MAP_NEED_APACHE_HTTPD=yes|no
 # WSU_MAP_PHP_VERSION=8.6
 # WSU_MAP_PRE_EXEC_PAUSE_SEC=
@@ -231,6 +233,37 @@ elif [ -z "${WSU_MAP_NODEJS_PORT}" ] && [ "${WSU_MAP_FRAMEWORK}" = "react-router
   WSU_MAP_NODEJS_PORT=5173
 fi
 
+## Python apps: same as above (PYTHON_PORT)
+if [ -z "${WSU_MAP_PYTHON_PORT}" ] && [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
+  WSU_MAP_PYTHON_PORT=8000
+fi
+
+
+if [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
+
+  fxTitle "🐍 Enter the Python version"
+  fxInfo "For example: \"3.12\" or \"3.15\""
+
+  if [ -s "${WSU_MAP_TMP_DIR}.python-version" ]; then
+    WSU_MAP_PYTHON_VERSION=$(head -n 1 "${WSU_MAP_TMP_DIR}.python-version")
+  fi
+
+  while [ -z "$WSU_MAP_PYTHON_VERSION" ]; do
+
+    WSU_MAP_DEFAULT_PYTHON_VERSION=3.15
+    echo "🤖 Provide the Python version to use or hit Enter for ##${WSU_MAP_DEFAULT_PYTHON_VERSION}##"
+    read -p ">> " WSU_MAP_PYTHON_VERSION  < /dev/tty
+
+    if [ -z "$WSU_MAP_PYTHON_VERSION" ]; then
+      WSU_MAP_PYTHON_VERSION=${WSU_MAP_DEFAULT_PYTHON_VERSION}
+    fi
+
+  done
+
+  fxOK "Sounds good, the project will use Python ##$WSU_MAP_PYTHON_VERSION##"
+fi
+
+
 WSU_MAP_UNCHOSEN_FRAMEWORKS=("${WSU_MAP_AVAILABLE_FRAMEWORKS[@]}")
 for i in "${!WSU_MAP_UNCHOSEN_FRAMEWORKS[@]}"; do
 
@@ -257,6 +290,9 @@ fxMessage "Framework: ##$WSU_MAP_FRAMEWORK##"
 if [ ! -z "${WSU_MAP_NODEJS_PORT}" ]; then
   fxMessage "Node port: ##$WSU_MAP_NODEJS_PORT##"
 fi
+if [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
+  fxMessage "Python:    ##$WSU_MAP_PYTHON_VERSION## on port ##$WSU_MAP_PYTHON_PORT##"
+fi
 fxCountdown ${WSU_MAP_PRE_EXEC_PAUSE_SEC}
 echo ""
 
@@ -282,6 +318,7 @@ fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app.com" "${WSU_MAP_DOMAIN}"
 fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app-php-version" "${WSU_MAP_PHP_VERSION}"
 fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app-framework" "${WSU_MAP_FRAMEWORK}"
 fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app-node-port" "${WSU_MAP_NODEJS_PORT}"
+fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app-python-port" "${WSU_MAP_PYTHON_PORT}"
 fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "my-app" "${WSU_MAP_APP_NAME}"
 fxReplaceContentInDirectory ${WSU_MAP_TMP_DIR} "My App Name" "${WSU_MAP_NAME}"
 
@@ -302,9 +339,10 @@ else
   fxInfo "A .gitignore already exists, skipping 🦘"
 fi
 
-if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ]; then
+if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ] || [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
   ## https://github.com/TurboLabIt/webdev-gitignore/blob/master/.gitignore_react-router
   ## https://github.com/TurboLabIt/webdev-gitignore/blob/master/.gitignore_strapi
+  ## https://github.com/TurboLabIt/webdev-gitignore/blob/master/.gitignore_python
   curl -o "${WSU_MAP_TMP_DIR}.gitignore_${WSU_MAP_FRAMEWORK}_temp" https://raw.githubusercontent.com/TurboLabIt/webdev-gitignore/master/.gitignore_${WSU_MAP_FRAMEWORK}
   sed -i "s/my-app/${WSU_MAP_APP_NAME}/g" "${WSU_MAP_TMP_DIR}.gitignore_${WSU_MAP_FRAMEWORK}_temp"
   echo "" >> "${WSU_MAP_TMP_DIR}.gitignore"
@@ -360,9 +398,9 @@ if [ "${WSU_MAP_FRAMEWORK}" = "magento" ]; then
 fi
 
 
-if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ]; then
+if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ] || [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
 
-  ## Node.js apps (React Router, Strapi): drop the PHP/Varnish template files that don't apply
+  ## Node.js apps (React Router, Strapi) and Python apps: drop the PHP/Varnish template files that don't apply
   rm -f \
     ${WSU_MAP_TMP_DIR}.php-version \
     ${WSU_MAP_TMP_DIR}public/wsu.php \
@@ -372,6 +410,10 @@ if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "st
     ${WSU_MAP_TMP_DIR}config/custom/php-fpm.conf \
     ${WSU_MAP_TMP_DIR}config/custom/varnish.vcl \
     ${WSU_MAP_TMP_DIR}config/custom/varnish.service
+fi
+
+if [ "${WSU_MAP_FRAMEWORK}" = "python" ] && [ ! -s "${WSU_MAP_TMP_DIR}.python-version" ]; then
+  echo "${WSU_MAP_PYTHON_VERSION}" > "${WSU_MAP_TMP_DIR}.python-version"
 fi
 
 

@@ -32,6 +32,9 @@ User=root
 Group=root
 Restart=on-failure
 RestartSec=30
+## on a restart, the requests still open (an SSE stream, for example) get 10 seconds to end: the new process starts
+## only after the old one is gone, and in the meantime the app is down
+TimeoutStopSec=10
 WorkingDirectory=/var/www/my-app
 ## started by bash, so that a scripts/run.sh without the executable bit (e.g. tracked as 100644 in git)
 ## still runs instead of failing with status=203/EXEC

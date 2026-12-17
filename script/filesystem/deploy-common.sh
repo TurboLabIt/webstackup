@@ -64,7 +64,12 @@ if [ "${APP_ENV}" != 'prod' ] && [ "${APP_ENV}" != 'staging' ]; then
   fxCatastrophicError "Common deploy ops can't run in this APP_ENV (##${APP_ENV}##)"
 fi
 
-if [ -z "${APP_NAME}" ] || [ -z "${EXPECTED_USER}" ] || [ -z "${PHP_VER}" ] ||  [ -z "${PROJECT_DIR}" ] || [ -z "${SCRIPT_DIR}" ]; then
+## PHP_VER is empty when the server has no PHP: the Node.js and Python apps don't need it
+if [ -z "${PHP_VER}" ] && [[ ! "${PROJECT_FRAMEWORK}" =~ ^(react-router|strapi|python)$ ]]; then
+  WSU_DEPLOY_PHP_MISSING=1
+fi
+
+if [ -z "${APP_NAME}" ] || [ -z "${EXPECTED_USER}" ] || [ -n "${WSU_DEPLOY_PHP_MISSING}" ] ||  [ -z "${PROJECT_DIR}" ] || [ -z "${SCRIPT_DIR}" ]; then
 
   fxCatastrophicError "Common deploy ops can't run with these variables undefined:
   
@@ -558,10 +563,21 @@ if [ -L "${WSU_RUN_SERVICE_LINK_PATH}" ]; then
   fxTitle "🚀 Enabling ##${APP_NAME}.service##..."
   systemctl enable "${APP_NAME}.service"
 
-  fxTitle "🔃 Restarting ##${APP_NAME}.service##..."
-  ## a unit that hit its StartLimit refuses to start until the window expires, and a deploy is usually the fix for what crashed it
-  systemctl reset-failed "${APP_NAME}.service" 2>/dev/null
-  systemctl restart "${APP_NAME}.service"
+  ## run.sh builds too, but when the old process is already gone: a failed build (an outdated uv.lock, for example) would take
+  ## the app down. Python only: its second build in a row takes no time, while npm would do everything twice
+  if [ "${PROJECT_FRAMEWORK}" = "python" ] && ! bash "${SCRIPT_DIR}build.sh"; then
+
+    fxWarning "Build failed: ##${APP_NAME}.service## has NOT been restarted"
+    touch "${WSU_BUILD_FAILED_FLAG}"
+
+  else
+
+    fxTitle "🔃 Restarting ##${APP_NAME}.service##..."
+    ## a unit that hit its StartLimit refuses to start until the window expires, and a deploy is usually the fix for what crashed it
+    systemctl reset-failed "${APP_NAME}.service" 2>/dev/null
+    systemctl restart "${APP_NAME}.service"
+  fi
+
   systemctl --no-pager status "${APP_NAME}.service"
 fi
 
