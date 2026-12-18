@@ -38,7 +38,8 @@ sudo chmod ugo=rwx "${WEBROOT_DIR}var/cache" -R
 
 
 ## composer install
-if [ -z "${FAST_CACHE_CLEAR}" ]; then
+# the official PrestaShop package comes with vendor/, but without composer.json: nothing to install
+if [ -z "${FAST_CACHE_CLEAR}" ] && [ -n "$(ls "${COMPOSER_JSON_FULLPATH}" "${PROJECT_DIR}composer.json" "${WEBROOT_DIR}composer.json" 2> /dev/null)" ]; then
   wsuComposer install --ignore-platform-req=php
 fi
 
@@ -79,7 +80,8 @@ done
 
 
 fxTitle "🌊 Symfony cache:clear..."
-sudo -u www-data -H XDEBUG_MODE=off ${PHP_CLI} bin/console cache:clear
+## without --env=prod, this would work on the cache of the dev env, which the site doesn't use
+sudo -u www-data -H XDEBUG_MODE=off ${PHP_CLI} bin/console cache:clear --env=prod
 
 
 ## migrate
