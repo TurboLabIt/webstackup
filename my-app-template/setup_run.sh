@@ -7,7 +7,7 @@
 # WSU_MAP_DOMAIN=my-shop.com
 # WSU_MAP_APP_NAME=my-shop
 # WSU_MAP_DEPLOY_TO_PATH=/var/www/$WSU_MAP_APP_NAME
-WSU_MAP_AVAILABLE_FRAMEWORKS=("none" "symfony" "wordpress" "magento" "pimcore" "react-router" "strapi" "python")
+WSU_MAP_AVAILABLE_FRAMEWORKS=("none" "symfony" "wordpress" "magento" "pimcore" "react-router" "strapi" "python" "prestashop")
 # WSU_MAP_FRAMEWORK=one of these ☝☝☝☝
 # WSU_MAP_NODEJS_PORT=1337 (Node.js apps only; default: 1337 for strapi, 5173 for react-router)
 # WSU_MAP_PYTHON_PORT=8000 (Python apps only)
