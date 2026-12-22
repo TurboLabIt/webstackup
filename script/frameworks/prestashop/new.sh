@@ -26,7 +26,7 @@
 # PRESTASHOP_PARENT_THEME=hummingbird | classic
 # PRESTASHOP_REMOVE_MODULES=<null> | "module1 module2"
 # PRESTASHOP_INSTALL_DEMO_DATA=<null> | 1
-# PRESTASHOP_VERSION=<null> | 9.x.y
+# PRESTASHOP_VERSION=<null> | 9.x.y (9.2.0 or later)
 
 fxHeader "🆕 PrestaShop create new instance"
 rootCheck
@@ -66,9 +66,9 @@ if [ -z "${PRESTASHOP_VERSION}" ]; then
 
   fxInfo "No specific version of PrestaShop requested (good!) - I'm going to install the latest 9.x"
 
-elif [[ "${PRESTASHOP_VERSION}" != 9.* ]]; then
+elif [[ "${PRESTASHOP_VERSION}" != 9.* ]] || fxVersionMinCheck 9.2.0 "${PRESTASHOP_VERSION}"; then
 
-  fxCatastrophicError "PrestaShop ver. ${PRESTASHOP_VERSION} requested, but this installer works with 9.x.y only"
+  fxCatastrophicError "PrestaShop ver. ${PRESTASHOP_VERSION} requested, but this installer works with 9.x.y only, from 9.2.0"
 
 else
 
@@ -86,7 +86,7 @@ WSU_PRESTASHOP_API_URL=https://api.prestashop-project.org/prestashop
 WSU_PRESTASHOP_RELEASE=$(curl -sS --fail "${WSU_PRESTASHOP_API_URL}" | jq -r --arg requested "${PRESTASHOP_VERSION}" '
   def numbers: split("-")[0] | split(".") | map(tonumber);
   map(select(if $requested == "" then .stability == "stable" and (.version | startswith("9.")) else .version == $requested end))
-  | max_by([(.version | numbers), (.distribution_version // "0" | numbers)])
+  | max_by([(.version | numbers), (.distribution_version | numbers)])
   | select(. != null)
   | "\(.version) \(.zip_md5) \(.zip_download_url)"
 ')
@@ -215,9 +215,6 @@ mv "${WEBROOT_DIR}admin"[0-9]* "${WEBROOT_DIR}${PRESTASHOP_ADMIN_NEW_SLUG}"
 if [ ! -f "${WEBROOT_DIR}${PRESTASHOP_ADMIN_NEW_SLUG}/index.php" ]; then
   fxCatastrophicError "Cannot find the directory of the admin panel in ##${WEBROOT_DIR}##"
 fi
-
-## up to 9.1, the installer doesn't remove itself
-rm -rf "${WEBROOT_DIR}install"
 
 ## replace the absolute symlinks to vendor/ with relative ones, so that the directory can be copied to staging and prod
 sudo -u $EXPECTED_USER -H XDEBUG_MODE=off ${PHP_CLI} bin/console assets:install "${PRESTASHOP_ADMIN_NEW_SLUG}" --symlink --relative --env=prod

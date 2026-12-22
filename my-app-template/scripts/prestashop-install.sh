@@ -11,7 +11,7 @@ PRESTASHOP_COUNTRY=it
 PRESTASHOP_TIMEZONE=Europe/Rome
 PRESTASHOP_ADMIN_EMAIL=admin@my-app.com
 PRESTASHOP_ADMIN_NEW_SLUG=my-app$(date +"%Y")
-## hummingbird|classic (the default theme of PrestaShop 9.0 was classic). Your own theme, themes/my-app, is a child of this one
+## hummingbird|classic. Your own theme, themes/my-app, is a child of this one
 PRESTASHOP_PARENT_THEME=hummingbird
 ## Commercial modules of the official package NOT to install (you can always add them later, from the marketplace).
 ## ps_checkout, ps_mbo (marketplace) and ps_accounts (required by both) are commercial too, but they are going to be installed
@@ -19,7 +19,7 @@ PRESTASHOP_REMOVE_MODULES="klaviyopsautomation ps_ask_ai ps_classic_edition ps_e
 ## <null>|1
 PRESTASHOP_INSTALL_DEMO_DATA=
 ## it's recommended to leave PRESTASHOP_VERSION= commented or empty to get the latest 9.x version.
-## But, if you need a specific PrestaShop version, set it here 👇🏻 (9.x only)
+## But, if you need a specific PrestaShop version, set it here 👇🏻 (9.x only, from 9.2.0)
 #PRESTASHOP_VERSION=9.x.y
 
 source "/etc/turbolab.it/mysql-${APP_NAME}.conf"

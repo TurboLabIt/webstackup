@@ -37,13 +37,6 @@ fxTitle "Temporary open permissions on cache..."
 sudo chmod ugo=rwx "${WEBROOT_DIR}var/cache" -R
 
 
-## composer install
-# the official PrestaShop package comes with vendor/, but without composer.json: nothing to install
-if [ -z "${FAST_CACHE_CLEAR}" ] && [ -n "$(ls "${COMPOSER_JSON_FULLPATH}" "${PROJECT_DIR}composer.json" "${WEBROOT_DIR}composer.json" 2> /dev/null)" ]; then
-  wsuComposer install --ignore-platform-req=php
-fi
-
-
 if [ -z "${FAST_CACHE_CLEAR}" ] && [ "${APP_ENV}" != "dev" ]; then
 
   fxTitle "⚙️ Stopping services..."
@@ -58,9 +51,6 @@ cd "$WEBROOT_DIR"
 fxTitle "🧹 Removing the PrestaShop cache folder content..."
 CACHE_DIRS=(
   "${WEBROOT_DIR}var/cache"
-  "${WEBROOT_DIR}cache/smarty/compile"
-  "${WEBROOT_DIR}cache/smarty/cache"
-  "${WEBROOT_DIR}cache/cachefs"
 )
 
 # Add theme asset caches
