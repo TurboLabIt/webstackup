@@ -18,9 +18,9 @@ PRESTASHOP_PARENT_THEME=hummingbird
 PRESTASHOP_REMOVE_MODULES="klaviyopsautomation ps_ask_ai ps_classic_edition ps_eventbus ps_facebook ps_mcp_server ps_mcp_tools psshipping psxmarketingwithgoogle"
 ## <null>|1
 PRESTASHOP_INSTALL_DEMO_DATA=
-## it's recommended to leave PRESTASHOP_VERSION= commented or empty to get the latest 9.x version.
-## But, if you need a specific PrestaShop version, set it here 👇🏻 (9.x only, from 9.2.0)
-#PRESTASHOP_VERSION=9.x.y
+## it's recommended to leave PRESTASHOP_VERSION= commented or empty to get the latest version.
+## But, if you need a specific PrestaShop version, set it here 👇🏻 (9.2.0 or later)
+#PRESTASHOP_VERSION=x.y.z
 
 source "/etc/turbolab.it/mysql-${APP_NAME}.conf"
 

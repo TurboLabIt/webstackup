@@ -26,7 +26,7 @@
 # PRESTASHOP_PARENT_THEME=hummingbird | classic
 # PRESTASHOP_REMOVE_MODULES=<null> | "module1 module2"
 # PRESTASHOP_INSTALL_DEMO_DATA=<null> | 1
-# PRESTASHOP_VERSION=<null> | 9.x.y (9.2.0 or later)
+# PRESTASHOP_VERSION=<null> | x.y.z (9.2.0 or later)
 
 fxHeader "🆕 PrestaShop create new instance"
 rootCheck
@@ -64,11 +64,11 @@ fi
 fxTitle "🔢 PrestaShop version check..."
 if [ -z "${PRESTASHOP_VERSION}" ]; then
 
-  fxInfo "No specific version of PrestaShop requested (good!) - I'm going to install the latest 9.x"
+  fxInfo "No specific version of PrestaShop requested (good!) - I'm going to install the latest"
 
-elif [[ "${PRESTASHOP_VERSION}" != 9.* ]] || fxVersionMinCheck 9.2.0 "${PRESTASHOP_VERSION}"; then
+elif fxVersionMinCheck 9.2.0 "${PRESTASHOP_VERSION}"; then
 
-  fxCatastrophicError "PrestaShop ver. ${PRESTASHOP_VERSION} requested, but this installer works with 9.x.y only, from 9.2.0"
+  fxCatastrophicError "PrestaShop ver. ${PRESTASHOP_VERSION} requested, but this installer works with 9.2.0 or later only"
 
 else
 
@@ -79,14 +79,14 @@ if [ -z "$(command -v jq)" ]; then
   fxAptUpdate && apt install jq -y
 fi
 
-## the 9.x packages are not on GitHub: the official list is this one
+## the packages are not on GitHub: the official list is this one
 WSU_PRESTASHOP_API_URL=https://api.prestashop-project.org/prestashop
 
-## the same PrestaShop version can be repackaged: the highest distribution_version wins
+## the same PrestaShop version can be repackaged: the highest distribution_version wins (the packages before 9.0 have none)
 WSU_PRESTASHOP_RELEASE=$(curl -sS --fail "${WSU_PRESTASHOP_API_URL}" | jq -r --arg requested "${PRESTASHOP_VERSION}" '
   def numbers: split("-")[0] | split(".") | map(tonumber);
-  map(select(if $requested == "" then .stability == "stable" and (.version | startswith("9.")) else .version == $requested end))
-  | max_by([(.version | numbers), (.distribution_version | numbers)])
+  map(select(if $requested == "" then .stability == "stable" else .version == $requested end))
+  | max_by([(.version | numbers), (.distribution_version // "0" | numbers)])
   | select(. != null)
   | "\(.version) \(.zip_md5) \(.zip_download_url)"
 ')
