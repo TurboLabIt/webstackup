@@ -93,7 +93,16 @@ echo "Hash: $DEPLOY_SCRIPT_BEGIN_PREPULL_HASH"
 
 
 ## the deploy must not carry on (composer, migrations, ...) against the old revision
-fxGitPullAndShallow "${PROJECT_DIR}" || fxCatastrophicError "Failed to update ##${PROJECT_DIR}## from origin"
+fxGitPullAndShallow "${PROJECT_DIR}"
+if [ $? != 0 ]; then
+
+  ## the lock goes first, or it would block the re-run
+  if [ ! -z "${LOCKFILE}" ]; then
+    removeLock "${LOCKFILE}"
+  fi
+
+  fxCatastrophicError "The git pull FAILED! ##${PROJECT_DIR}## was not updated: deploy aborted. Scroll up for the error, fix it and run the deploy again"
+fi
 
 fxTitle "Setting git fileMode: false"
 sudo -u ${EXPECTED_USER} -H git -C "${PROJECT_DIR}" config core.fileMode false
