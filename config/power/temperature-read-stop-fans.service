@@ -1,0 +1,20 @@
+## KEEP READING THE TEMPERATURE, SO THAT THE FAN FOLLOWS IT, BY WEBSTACKUP
+# https://github.com/TurboLabIt/webstackup/blob/master/config/power/temperature-read-stop-fans.service
+#
+# This gets activated by https://github.com/TurboLabIt/webstackup/blob/master/script/power/temperature-read-stop-fans.sh
+
+[Unit]
+Description=Read the temperature, stop the fans! (webstackup)
+
+[Service]
+## On some mini PCs (CHUWI LarkBox) the firmware turns the fan on or off only when the OS reads the temperature.
+## Keep the interval short: with the fan off, a full load takes the CPU from 60 to 90 °C in about 2 seconds.
+#
+# Which zone does the trick depends on the machine, and its number may change: read them all.
+# Errors are hidden because some zones can't always be read (Wi-Fi off, for example): it would be one log line every 2 seconds
+ExecStart=/bin/sh -c 'while true; do cat /sys/class/thermal/thermal_zone*/temp > /dev/null 2>&1; sleep 2; done'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

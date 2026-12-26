@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-## clear && sudo bash /usr/local/turbolab.it/webstackup/script/power/temperature-read-stop-fans.sh
+## Fan always on, or always off? On some mini PCs (CHUWI LarkBox) the firmware updates the fan only when the OS reads the temperature.
+## This script installs a service which reads it every 2 seconds.
+#
+# clear && sudo bash /usr/local/turbolab.it/webstackup/script/power/temperature-read-stop-fans.sh
+#
+# Source: https://forum.chuwi.com/t/larkbox-fan-does-not-work-rigth-on-linux/14697/9
 
 echo ""
 
@@ -15,37 +20,31 @@ rootCheck
 
 
 fxTitle "thermal_zone..."
-## https://forum.chuwi.com/t/larkbox-fan-does-not-work-rigth-on-linux/14697/9
-cat /sys/class/thermal/thermal_zone?/temp
+if ! ls /sys/class/thermal/thermal_zone*/temp > /dev/null 2>&1; then
+  fxCatastrophicError "No thermal zone found: there's no temperature to read on this system"
+fi
+
+for THERMAL_ZONE in /sys/class/thermal/thermal_zone*; do
+  echo "$(basename "$THERMAL_ZONE") | $(cat "$THERMAL_ZONE/type") | $(cat "$THERMAL_ZONE/temp" 2>&1)"
+done
 
 
-fxTitle "sensors setup..."
-## https://forum.proxmox.com/threads/temperature.67755/#post-304046
-if [ -z $(command -v sensors) ]; then
-  fxAptUpdate && apt install lm-sensors -y
+if [ ! -z "$(command -v sensors)" ]; then
+  fxTitle "sensors..."
+  sensors
 fi
 
 
-fxTitle "cron setup..."
-## a "minimized" Ubuntu ships without cron: the file deployed below would never run, without any error
-if [ -z "$(command -v cron)" ]; then
-  fxAptUpdate
-  apt install cron -y
-fi
-
-
-fxTitle "Cron check..."
-## https://github.com/TurboLabIt/webstackup/blob/master/config/cron/temperature-read-stop-fans
-READ_TEMPS_CRON_FILE=/etc/cron.d/webstackup_temperature_read_stop_fans
-if [ ! -f "$READ_TEMPS_CRON_FILE" ]; then
-
-  cp /usr/local/turbolab.it/webstackup/config/cron/temperature-read-stop-fans "$READ_TEMPS_CRON_FILE"
-  sensors-detect --auto
-fi
-
-
-fxTitle "sensors..."
-sensors
+fxTitle "Installing the service..."
+## https://github.com/TurboLabIt/webstackup/blob/master/config/power/temperature-read-stop-fans.service
+READ_TEMPS_SERVICE=temperature-read-stop-fans.service
+fxLink "/usr/local/turbolab.it/webstackup/config/power/${READ_TEMPS_SERVICE}" "/etc/systemd/system/${READ_TEMPS_SERVICE}"
+systemctl daemon-reload
+systemctl enable "$READ_TEMPS_SERVICE"
+systemctl restart "$READ_TEMPS_SERVICE"
+systemctl --no-pager status "$READ_TEMPS_SERVICE"
+systemctl is-active --quiet "$READ_TEMPS_SERVICE"
+fxExitOnNonZero $?
 
 
 fxEndFooter
