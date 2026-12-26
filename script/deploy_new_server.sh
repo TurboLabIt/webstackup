@@ -43,6 +43,11 @@ else
 fi
 
 
+if [ "$INSTALL_NGINX" = 1 ]; then
+  fxRequireNginxCompatibleCpu
+fi
+
+
 if [ "$INSTALL_PHP" = 1 ]; then
   ## https://github.com/TurboLabIt/webstackup/issues/15
   fxRequireCompatbileUbuntuVersion "${COMPATIBLE_OS_VERSIONS}"
@@ -353,7 +358,10 @@ fi
 fxTitle "Running cloning wizard..."
 if [ "$INSTALL_GIT_CLONE_WEBAPP" = 1 ]; then
 
-  bash ${WEBSTACKUP_SCRIPT_DIR}mysql/new.sh
+  if [ "$INSTALL_MYSQL" = 1 ]; then
+    bash ${WEBSTACKUP_SCRIPT_DIR}mysql/new.sh
+  fi
+
   bash ${WEBSTACKUP_SCRIPT_DIR}filesystem/git-clone.sh
 
 else

@@ -18,6 +18,9 @@ fxHeader "💿 NGINX installer"
 rootCheck
 
 
+fxRequireNginxCompatibleCpu
+
+
 ## installing/updating WSU
 WSU_DIR=/usr/local/turbolab.it/webstackup/
 if [ -f "${WSU_DIR}setup-if-stale.sh" ]; then
