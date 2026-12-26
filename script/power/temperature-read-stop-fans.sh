@@ -26,6 +26,14 @@ if [ -z $(command -v sensors) ]; then
 fi
 
 
+fxTitle "cron setup..."
+## a "minimized" Ubuntu ships without cron: the file deployed below would never run, without any error
+if [ -z "$(command -v cron)" ]; then
+  fxAptUpdate
+  apt install cron -y
+fi
+
+
 fxTitle "Cron check..."
 ## https://github.com/TurboLabIt/webstackup/blob/master/config/cron/temperature-read-stop-fans
 READ_TEMPS_CRON_FILE=/etc/cron.d/webstackup_temperature_read_stop_fans
