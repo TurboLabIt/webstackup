@@ -94,16 +94,16 @@ done
 fxOK "OK, ##$WSU_HTTPS_EMAIL_ADDRESS##"
 
 
-if [ -z $(command -v certbot) ]; then
+## letsencrypt-install.sh installs both. It asks for confirmation before deleting the existing certificates
+if [ -z "$(command -v certbot)" ] || { [ "$WSU_HTTPS_VALIDATION" = "dns" ] && [ -z "$(command -v acme-dns-client)" ]; }; then
   curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/letsencrypt-install.sh | sudo bash
 fi
 
 
 if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
 
-  ## don't run letsencrypt-install.sh for this: it deletes the existing certificates
   if [ -z "$(command -v acme-dns-client)" ]; then
-    curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/acme-dns-client-install.sh | sudo bash
+    fxCatastrophicError "acme-dns-client is missing: the validation via DNS isn't available"
   fi
 
   fxTitle "📇 Linking the domain to acme-dns.io..."

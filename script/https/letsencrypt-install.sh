@@ -18,6 +18,21 @@ fxHeader "💿 Let's Encrypt installer"
 rootCheck
 
 
+fxTitle "🔏 Checking for existing certificates..."
+if ls -d /etc/letsencrypt/live/*/ 2>/dev/null; then
+
+  fxWarning "This script DELETES all the certificates listed above and their automatic renewal!"
+
+  if ! fxAskYesNo "Do you really want to delete them and reinstall Let's Encrypt?" N; then
+    fxCatastrophicError "Aborted. The certificates are untouched"
+  fi
+
+else
+
+  fxOK "No certificates found"
+fi
+
+
 fxTitle "Repos update..."
 fxAptUpdate
 
@@ -93,7 +108,16 @@ fxTitle "Checking the systemd renewal timer..."
 systemctl list-timers --all | grep certbot
 
 
-bash ${WEBSTACKUP_SCRIPT_DIR}https/acme-dns-client-install.sh
+## https://github.com/acme-dns/acme-dns-client/releases/latest
+URL="https://github.com/acme-dns/acme-dns-client/releases/download/v0.3/acme-dns-client_0.3_linux_$(fxGetCpuArch).tar.gz"
+fxInfo "Downloading ${URL} ..."
+curl -Lo /tmp/acme-dns-client.tar.gz "${URL}"
+
+fxTitle "Installing acme-dns-client...."
+tar -zxf /tmp/acme-dns-client.tar.gz -C /usr/local/bin/ acme-dns-client
+rm -f /tmp/acme-dns-client.tar.gz
+chown root:root /usr/local/bin/acme-dns-client
+chmod u=rwx,go=rx /usr/local/bin/acme-dns-client
 
 
 fxTitle "To request a certificate"
