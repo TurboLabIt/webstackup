@@ -76,7 +76,7 @@ fxOK "OK, ##${NODE_CURRENT}## (required: ${UPTIME_KUMA_NODE_MIN})"
 
 
 fxTitle "Switching to ##${UPTIME_KUMA_VERSION}##..."
-sudo -u webstackup -H git checkout --force "${UPTIME_KUMA_VERSION}" || fxCatastrophicError "git checkout failed"
+sudo -u webstackup -H git -c advice.detachedHead=false checkout --force "${UPTIME_KUMA_VERSION}" || fxCatastrophicError "git checkout failed"
 
 
 fxTitle "Installing the dependencies..."
