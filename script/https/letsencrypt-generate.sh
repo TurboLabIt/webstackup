@@ -42,8 +42,9 @@ function wsuWaitForAcmeDnsCname()
     local NAMESERVER
     for NAMESERVER in ${NAMESERVERS}; do
 
-      ## an unreachable nameserver (";; ...") is ignored
-      local ANSWER=$(dig +short +time=3 +tries=2 CNAME "${RECORD}" "@${NAMESERVER}")
+      ## random bufsize: some nameservers (Aruba) cache the "not found" answer to an identical query for up to 1 hour.
+      ## An unreachable nameserver (";; ...") is ignored
+      local ANSWER=$(dig +short +time=3 +tries=2 +bufsize=$((RANDOM + 1000)) CNAME "${RECORD}" "@${NAMESERVER}")
       if [ "${ANSWER}" != "${TARGET}." ] && [[ "${ANSWER}" != ";;"* ]]; then
         MISSING="${MISSING} ${NAMESERVER}"
       fi
@@ -161,9 +162,9 @@ if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
   fxInfo "You can stop with CTRL+C and run this script again later: the CNAME record to add won't change"
 
   ## --dangerous: without it, acme-dns-client just prints the warning above and exits
-  ## /dev/null: no questions, just the default answers ("yes" to wait for the CNAME record, "no" to the CAA record)
+  ## <<< n: no questions, "no" to them all: the CAA record isn't required, wsuWaitForAcmeDnsCname waits for the CNAME record
   for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
-    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io < /dev/null
+    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io <<< n
   done
 
   if [ -z "$(command -v dig)" ]; then
