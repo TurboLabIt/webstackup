@@ -161,8 +161,9 @@ if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
   fxInfo "You can stop with CTRL+C and run this script again later: the CNAME record to add won't change"
 
   ## --dangerous: without it, acme-dns-client just prints the warning above and exits
+  ## /dev/null: no questions, just the default answers ("yes" to wait for the CNAME record, "no" to the CAA record)
   for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
-    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io < /dev/tty
+    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io < /dev/null
   done
 
   if [ -z "$(command -v dig)" ]; then
