@@ -14,6 +14,56 @@ fxHeader "🔏 HTTPS CERTIFICATE GENERATOR"
 rootCheck
 
 
+## acme-dns-client checks one nameserver only, but Let's Encrypt may ask any of them: wait for them all
+function wsuWaitForAcmeDnsCname()
+{
+  local DOMAIN=${1#\*.}
+  local RECORD=_acme-challenge.${DOMAIN}
+
+  fxTitle "⏳ Checking ${RECORD} on every nameserver..."
+
+  local TARGET=$(grep -oP "\"${DOMAIN}\":\s*\{[^}]*?\"fulldomain\":\s*\"\K[^\"]+" /etc/acmedns/clientstorage.json)
+  if [ -z "${TARGET}" ]; then
+    fxCatastrophicError "The registration of ##${DOMAIN}## on acme-dns.io failed"
+  fi
+
+  local ZONE=${DOMAIN}
+  local NAMESERVERS
+  while [ -z "${NAMESERVERS}" ] && [[ "${ZONE}" == *.* ]]; do
+    NAMESERVERS=$(dig +noall +answer NS "${ZONE}" @8.8.8.8 | awk -v zone="${ZONE}." '$4 == "NS" && $1 == zone {print $5}')
+    ZONE=${ZONE#*.}
+  done
+
+  ## a nameserver may be a pool of servers, not updated all at once: one good round isn't enough
+  local GOOD_ROUNDS=0
+  while [ "${GOOD_ROUNDS}" -lt 3 ]; do
+
+    local MISSING=
+    local NAMESERVER
+    for NAMESERVER in ${NAMESERVERS}; do
+
+      ## an unreachable nameserver (";; ...") is ignored
+      local ANSWER=$(dig +short +time=3 +tries=2 CNAME "${RECORD}" "@${NAMESERVER}")
+      if [ "${ANSWER}" != "${TARGET}." ] && [[ "${ANSWER}" != ";;"* ]]; then
+        MISSING="${MISSING} ${NAMESERVER}"
+      fi
+    done
+
+    if [ -z "${MISSING}" ]; then
+      ((GOOD_ROUNDS++))
+      fxOK "Check ${GOOD_ROUNDS} of 3 passed"
+    else
+      GOOD_ROUNDS=0
+      fxInfo "$(date +%T) Not there yet:${MISSING}"
+    fi
+
+    if [ "${GOOD_ROUNDS}" -lt 3 ]; then
+      fxCountdown 10
+    fi
+  done
+}
+
+
 fxTitle "📛 Enter the domain"
 fxInfo "For example: \"turbolab.it\" or \"next.turbolab.it\""
 while [ -z "$WSU_MAP_DOMAIN_DEFAULT" ]; do
@@ -113,6 +163,14 @@ if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
   ## --dangerous: without it, acme-dns-client just prints the warning above and exits
   for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
     acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io < /dev/tty
+  done
+
+  if [ -z "$(command -v dig)" ]; then
+    apt update && apt install dnsutils -y
+  fi
+
+  for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
+    wsuWaitForAcmeDnsCname ${WSU_ACME_DNS_DOMAIN}
   done
 
   ## --no-directory-hooks: the zzfirewall hook would open HTTP(s) to everyone for nothing
