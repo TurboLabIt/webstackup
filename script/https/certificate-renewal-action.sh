@@ -20,3 +20,10 @@ if [ ! -z "$(command -v dovecot)" ]; then
   echo "Reloading DOVECOT...."
   sudo doveconf -n >/dev/null && service dovecot reload
 fi
+
+
+## restart, not reload: systemd reads the certificate for Caddy only when the service starts
+if [ ! -z "$(command -v caddy)" ]; then
+  echo "Restarting CADDY...."
+  sudo service caddy restart
+fi

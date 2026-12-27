@@ -5,6 +5,7 @@
 # sudo apt update && sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/uptime-kuma/install.sh | sudo bash
 #
 # It installs the latest stable release, run by PM2 as webstackup. Run it again to update: the data folder is kept.
+# It listens on localhost only: https://github.com/TurboLabIt/webstackup/tree/master/script/caddy/install.sh
 #
 # Based on: https://github.com/louislam/uptime-kuma/wiki/%F0%9F%94%A7-How-to-Install
 
@@ -92,6 +93,17 @@ if [ ! -f "${UPTIME_KUMA_INSTALL_DIR}dist/index.html" ]; then
 fi
 
 
+fxTitle "Listening on localhost only..."
+UPTIME_KUMA_ENV_FILE=${UPTIME_KUMA_INSTALL_DIR}.env
+sudo -u webstackup -H touch "${UPTIME_KUMA_ENV_FILE}"
+
+if grep -q '^UPTIME_KUMA_HOST=' "${UPTIME_KUMA_ENV_FILE}"; then
+  fxInfo "UPTIME_KUMA_HOST is already set in ##${UPTIME_KUMA_ENV_FILE}##, skipping 🦘"
+else
+  fxDotEnvSet "${UPTIME_KUMA_ENV_FILE}" UPTIME_KUMA_HOST 127.0.0.1
+fi
+
+
 fxTitle "Installing PM2..."
 if [ -z "$(command -v pm2)" ]; then
   npm install -g pm2
@@ -142,8 +154,13 @@ if [ "${UPTIME_KUMA_READY}" != 1 ]; then
   fxCatastrophicError "Uptime Kuma isn't responding. Check the log: sudo -u webstackup -H pm2 logs uptime-kuma"
 fi
 
-fxOK "Uptime Kuma is ready: http://$(hostname -I | awk '{print $1}'):3001"
-fxWarning "First install? Open it now: the first visitor creates the admin account"
+fxOK "Uptime Kuma is ready on ##127.0.0.1:3001##"
+
+fxInfo "To open it from another computer, it needs a reverse proxy. For example, Caddy:"
+fxMessage "curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/caddy/install.sh | sudo bash"
+
+fxWarning "First install? The first visitor creates the admin account. Do it now, on http://localhost:3001 via SSH tunnel:"
+fxMessage "ssh -L 3001:127.0.0.1:3001 <user>@$(hostname -I | awk '{print $1}')"
 
 
 fxEndFooter
