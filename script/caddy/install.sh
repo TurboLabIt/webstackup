@@ -62,14 +62,8 @@ if [ ! -f "${CADDY_CERT_DIR}fullchain.pem" ] || [ ! -f "${CADDY_CERT_DIR}privkey
 
   fxWarning "##${CADDY_CERT_DIR}## not found! Request the certificate, then run this script again"
 
-  if [ -z "$(command -v certbot)" ] || [ -z "$(command -v acme-dns-client)" ]; then
-    fxInfo "Install certbot and acme-dns-client:"
-    fxMessage "curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/letsencrypt-install.sh | sudo bash"
-  fi
-
-  fxInfo "Request the certificate via DNS (it doesn't need any open port):"
-  fxMessage "sudo acme-dns-client register -d ${CADDY_DOMAIN} -s https://auth.acme-dns.io"
-  fxMessage "sudo certbot certonly --manual --preferred-challenges dns --manual-auth-hook acme-dns-client -d ${CADDY_DOMAIN}"
+  fxInfo "Choose the ##dns## validation if port 80 isn't open to everyone:"
+  fxMessage "curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/letsencrypt-generate.sh | sudo bash"
 
   fxCatastrophicError "Certificate not found"
 fi

@@ -93,16 +93,7 @@ fxTitle "Checking the systemd renewal timer..."
 systemctl list-timers --all | grep certbot
 
 
-## https://github.com/acme-dns/acme-dns-client/releases/latest
-URL="https://github.com/acme-dns/acme-dns-client/releases/download/v0.3/acme-dns-client_0.3_linux_$(fxGetCpuArch).tar.gz"
-fxInfo "Downloading ${URL} ..."
-curl -Lo /tmp/acme-dns-client.tar.gz "${URL}"
-
-fxTitle "Installing acme-dns-client...."
-tar -zxf /tmp/acme-dns-client.tar.gz -C /usr/local/bin/ acme-dns-client
-rm -f /tmp/acme-dns-client.tar.gz
-chown root:root /usr/local/bin/acme-dns-client
-chmod u=rwx,go=rx /usr/local/bin/acme-dns-client
+bash ${WEBSTACKUP_SCRIPT_DIR}https/acme-dns-client-install.sh
 
 
 fxTitle "To request a certificate"

@@ -18,6 +18,8 @@ OPTIONS=(
   12 "💿  Postfix, OpenDKIM"
   13 "💿  PostgreSQL"
   14 "💿  Python, uv"
+  15 "💿  Uptime Kuma"
+  16 "💿  Caddy"
 )
 
 source "/usr/local/turbolab.it/webstackup/script/base-gui.sh"
@@ -37,4 +39,6 @@ case $CHOICE in
   12)bash "${WEBSTACKUP_SCRIPT_DIR}postfix/install.sh";;
   13)bash "${WEBSTACKUP_SCRIPT_DIR}postgresql/install.sh";;
   14)bash "${WEBSTACKUP_SCRIPT_DIR}python/install.sh";;
+  15)bash "${WEBSTACKUP_SCRIPT_DIR}uptime-kuma/install.sh";;
+  16)bash "${WEBSTACKUP_SCRIPT_DIR}caddy/install.sh";;
 esac

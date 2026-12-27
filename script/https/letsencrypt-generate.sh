@@ -45,20 +45,41 @@ else
 fi
 
 
-fxTitle "📂 Enter the path to webroot directory"
-WSU_WEBROOT_PATH_DEFAULT=/var/www/${WSU_MAP_DOMAIN_DEFAULT}/public
-while [ -z "$WSU_WEBROOT_PATH" ]; do
+fxTitle "🕵️ Choose the validation method"
+fxInfo "webroot: Let's Encrypt connects to this server on port 80"
+fxInfo "dns: no open ports required, but you must add a CNAME record to the domain (one-time)"
+while [ "$WSU_HTTPS_VALIDATION" != "webroot" ] && [ "$WSU_HTTPS_VALIDATION" != "dns" ]; do
 
-  echo "🤖 Provide the path (use TAB!) or hit Enter for ##${WSU_WEBROOT_PATH_DEFAULT}##"
-  read -ep ">> " WSU_WEBROOT_PATH  < /dev/tty
-  if [ -z "$WSU_WEBROOT_PATH" ]; then
-    WSU_WEBROOT_PATH=$WSU_WEBROOT_PATH_DEFAULT
+  echo "🤖 Type ##dns## or hit Enter for ##webroot##"
+  read -p ">> " WSU_HTTPS_VALIDATION  < /dev/tty
+  WSU_HTTPS_VALIDATION=${WSU_HTTPS_VALIDATION,,}
+
+  if [ -z "$WSU_HTTPS_VALIDATION" ]; then
+    WSU_HTTPS_VALIDATION=webroot
   fi
 
 done
 
-WSU_WEBROOT_PATH=${WSU_WEBROOT_PATH%*/}/
-fxOK "Aye, aye! The webroot path is ##$WSU_WEBROOT_PATH##"
+fxOK "OK, validating via ##$WSU_HTTPS_VALIDATION##"
+
+
+if [ "$WSU_HTTPS_VALIDATION" = "webroot" ]; then
+
+  fxTitle "📂 Enter the path to webroot directory"
+  WSU_WEBROOT_PATH_DEFAULT=/var/www/${WSU_MAP_DOMAIN_DEFAULT}/public
+  while [ -z "$WSU_WEBROOT_PATH" ]; do
+
+    echo "🤖 Provide the path (use TAB!) or hit Enter for ##${WSU_WEBROOT_PATH_DEFAULT}##"
+    read -ep ">> " WSU_WEBROOT_PATH  < /dev/tty
+    if [ -z "$WSU_WEBROOT_PATH" ]; then
+      WSU_WEBROOT_PATH=$WSU_WEBROOT_PATH_DEFAULT
+    fi
+
+  done
+
+  WSU_WEBROOT_PATH=${WSU_WEBROOT_PATH%*/}/
+  fxOK "Aye, aye! The webroot path is ##$WSU_WEBROOT_PATH##"
+fi
 
 
 fxTitle "✉️ Provide the administrator email address"
@@ -78,8 +99,33 @@ if [ -z $(command -v certbot) ]; then
 fi
 
 
+if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
+
+  ## don't run letsencrypt-install.sh for this: it deletes the existing certificates
+  if [ -z "$(command -v acme-dns-client)" ]; then
+    curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/acme-dns-client-install.sh | sudo bash
+  fi
+
+  fxTitle "📇 Linking the domain to acme-dns.io..."
+  fxWarning "By adding the CNAME record, you allow the owner of acme-dns.io to request certificates for the domain too"
+  fxInfo "You can stop with CTRL+C and run this script again later: the CNAME record to add won't change"
+
+  ## --dangerous: without it, acme-dns-client just prints the warning above and exits
+  for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
+    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io < /dev/tty
+  done
+
+  ## --no-directory-hooks: the zzfirewall hook would open HTTP(s) to everyone for nothing
+  WSU_CERTBOT_VALIDATION="--manual --preferred-challenges dns --manual-auth-hook acme-dns-client --no-directory-hooks"
+
+else
+
+  WSU_CERTBOT_VALIDATION="--webroot -w ${WSU_WEBROOT_PATH}"
+fi
+
+
 fxTitle "Building command..."
-WSU_CERTBOT_REQUEST="certbot certonly --email $WSU_HTTPS_EMAIL_ADDRESS --no-eff-email --agree-tos --webroot -w ${WSU_WEBROOT_PATH} -d ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW}"
+WSU_CERTBOT_REQUEST="certbot certonly --email $WSU_HTTPS_EMAIL_ADDRESS --no-eff-email --agree-tos ${WSU_CERTBOT_VALIDATION} -d ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW}"
 fxMessage "${WSU_CERTBOT_REQUEST}"
 
 
