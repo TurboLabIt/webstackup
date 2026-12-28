@@ -65,6 +65,42 @@ function wsuWaitForAcmeDnsCname()
 }
 
 
+## all the domains go into a single certificate, named after the first one
+WSU_HTTPS_DOMAINS=()
+
+function wsuAddDomain()
+{
+  local DOMAIN=$1
+
+  if fxInArray "${DOMAIN}" "${WSU_HTTPS_DOMAINS[@]}"; then
+    fxInfo "##${DOMAIN}## is already in the list. Skipping 🦘"
+    return
+  fi
+
+  WSU_HTTPS_DOMAINS+=("${DOMAIN}")
+  fxOK "OK, working on ##${DOMAIN}##"
+
+
+  fxTitle "🌍 WWW check"
+  local DOT_COUNT=$(grep -o '\.' <<< "${DOMAIN}" | wc -l)
+
+  if [ "${DOT_COUNT}" -ne 1 ]; then
+    fxInfo "The domain ##${DOMAIN}## is NOT second-level. Skipping WWW 🦘"
+    return
+  fi
+
+  fxOK "Great, ##${DOMAIN}## is a second-level domain!"
+
+  ## no "-n 1" here: with "y + Enter", the Enter would answer the next question ("no more domains")
+  echo "🤖 Add WWW.${DOMAIN} to the certificate too? Hit Enter for 'yes'"
+  local REPLY
+  read -p ">> " -r REPLY  < /dev/tty
+  if [[ ! "$REPLY" =~ ^[Nn0] ]]; then
+    WSU_HTTPS_DOMAINS+=("www.${DOMAIN}")
+  fi
+}
+
+
 fxTitle "📛 Enter the domain"
 fxInfo "For example: \"turbolab.it\" or \"next.turbolab.it\""
 while [ -z "$WSU_MAP_DOMAIN_DEFAULT" ]; do
@@ -74,26 +110,24 @@ while [ -z "$WSU_MAP_DOMAIN_DEFAULT" ]; do
 
 done
 
-fxOK "OK, working on ##$WSU_MAP_DOMAIN_DEFAULT##"
+wsuAddDomain "$WSU_MAP_DOMAIN_DEFAULT"
 
 
-fxTitle "🌍 WWW check"
-dot_count=$(grep -o '\.' <<< "$WSU_MAP_DOMAIN_DEFAULT" | wc -l)
+while true; do
 
-if [[ $dot_count -eq 1 ]]; then
-  
-  fxOK "Great, ##${WSU_MAP_DOMAIN_DEFAULT}## is a second-level domain!"
+  fxTitle "➕ Another domain?"
+  fxInfo "The certificate will include: ##${WSU_HTTPS_DOMAINS[*]}##"
+  echo "🤖 Provide another domain to add to the same certificate or hit Enter for no more domains"
+  WSU_HTTPS_ANOTHER_DOMAIN=
+  read -p ">> " WSU_HTTPS_ANOTHER_DOMAIN  < /dev/tty
 
-  echo "🤖 Add WWW.${WSU_MAP_DOMAIN_DEFAULT} to the certificate too? Hit Enter for 'yes'"
-  read -p ">> " -n 1 -r  < /dev/tty
-  if [[ ! "$REPLY" =~ ^[Nn0]$ ]]; then
-    WSU_MAP_DOMAIN_WWW="-d www.${WSU_MAP_DOMAIN_DEFAULT}"
+  if [ -z "$WSU_HTTPS_ANOTHER_DOMAIN" ]; then
+    break
   fi
-  
-else
 
-  fxInfo "The domain ##${WSU_MAP_DOMAIN_DEFAULT}## is NOT second-level. Skipping WWW 🦘"
-fi
+  wsuAddDomain "$WSU_HTTPS_ANOTHER_DOMAIN"
+
+done
 
 
 fxTitle "🕵️ Choose the validation method"
@@ -117,6 +151,7 @@ fxOK "OK, validating via ##$WSU_HTTPS_VALIDATION##"
 if [ "$WSU_HTTPS_VALIDATION" = "webroot" ]; then
 
   fxTitle "📂 Enter the path to webroot directory"
+  fxInfo "It's one for the whole certificate: every domain must serve the files from here"
   WSU_WEBROOT_PATH_DEFAULT=/var/www/${WSU_MAP_DOMAIN_DEFAULT}/public
   while [ -z "$WSU_WEBROOT_PATH" ]; do
 
@@ -163,16 +198,16 @@ if [ "$WSU_HTTPS_VALIDATION" = "dns" ]; then
 
   ## --dangerous: without it, acme-dns-client just prints the warning above and exits
   ## <<< n: no questions, "no" to them all: the CAA record isn't required, wsuWaitForAcmeDnsCname waits for the CNAME record
-  for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
-    acme-dns-client register --dangerous -d ${WSU_ACME_DNS_DOMAIN} -s https://auth.acme-dns.io <<< n
+  for WSU_ACME_DNS_DOMAIN in "${WSU_HTTPS_DOMAINS[@]}"; do
+    acme-dns-client register --dangerous -d "${WSU_ACME_DNS_DOMAIN}" -s https://auth.acme-dns.io <<< n
   done
 
   if [ -z "$(command -v dig)" ]; then
     apt update && apt install dnsutils -y
   fi
 
-  for WSU_ACME_DNS_DOMAIN in ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW#-d }; do
-    wsuWaitForAcmeDnsCname ${WSU_ACME_DNS_DOMAIN}
+  for WSU_ACME_DNS_DOMAIN in "${WSU_HTTPS_DOMAINS[@]}"; do
+    wsuWaitForAcmeDnsCname "${WSU_ACME_DNS_DOMAIN}"
   done
 
   ## --no-directory-hooks: the zzfirewall hook would open HTTP(s) to everyone for nothing
@@ -185,7 +220,9 @@ fi
 
 
 fxTitle "Building command..."
-WSU_CERTBOT_REQUEST="certbot certonly --email $WSU_HTTPS_EMAIL_ADDRESS --no-eff-email --agree-tos ${WSU_CERTBOT_VALIDATION} -d ${WSU_MAP_DOMAIN_DEFAULT} ${WSU_MAP_DOMAIN_WWW}"
+## --cert-name: when some of the domains already have a certificate, certbot would pick by itself which one to replace
+WSU_HTTPS_DOMAINS_LIST=$(IFS=,; echo "${WSU_HTTPS_DOMAINS[*]}")
+WSU_CERTBOT_REQUEST="certbot certonly --email $WSU_HTTPS_EMAIL_ADDRESS --no-eff-email --agree-tos ${WSU_CERTBOT_VALIDATION} --cert-name ${WSU_MAP_DOMAIN_DEFAULT#\*.} -d ${WSU_HTTPS_DOMAINS_LIST}"
 fxMessage "${WSU_CERTBOT_REQUEST}"
 
 
