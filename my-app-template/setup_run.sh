@@ -13,6 +13,7 @@ WSU_MAP_AVAILABLE_FRAMEWORKS=("none" "symfony" "wordpress" "magento" "pimcore" "
 # WSU_MAP_PYTHON_PORT=8000 (Python apps only)
 # WSU_MAP_PYTHON_VERSION=3.15 (Python apps only; not used if the repository already has a .python-version)
 # WSU_MAP_NEED_APACHE_HTTPD=yes|no
+# WSU_MAP_NEED_VARNISH=yes|no (PHP apps only)
 # WSU_MAP_PHP_VERSION=8.6
 # WSU_MAP_PRE_EXEC_PAUSE_SEC=
 # WSU_MAP_NEW_DATABASE=yes
@@ -264,6 +265,34 @@ if [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
 fi
 
 
+fxTitle "🪣 Do you need Varnish?"
+if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ] || [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
+
+  fxInfo "The Varnish config files don't apply to ##${WSU_MAP_FRAMEWORK}##"
+  WSU_MAP_NEED_VARNISH=no
+
+elif [ -z "${WSU_MAP_NEED_VARNISH}" ]; then
+
+  if fxAskYesNo "Keep the Varnish config files?"; then
+    WSU_MAP_NEED_VARNISH=yes
+  else
+    WSU_MAP_NEED_VARNISH=no
+  fi
+
+fi
+
+if [ "${WSU_MAP_NEED_VARNISH}" = "yes" ] || [ "${WSU_MAP_NEED_VARNISH}" = "1" ]; then
+
+  WSU_MAP_NEED_VARNISH=1
+  fxOK "Cache all the things! I'll keep them!"
+
+else
+
+  WSU_MAP_NEED_VARNISH=0
+  fxOK "No Varnish, I'll remove them!"
+fi
+
+
 WSU_MAP_UNCHOSEN_FRAMEWORKS=("${WSU_MAP_AVAILABLE_FRAMEWORKS[@]}")
 for i in "${!WSU_MAP_UNCHOSEN_FRAMEWORKS[@]}"; do
 
@@ -287,6 +316,7 @@ fxMessage "Path:      ##$WSU_MAP_DEPLOY_TO_PATH##"
 fxMessage "PHP:       ##$WSU_MAP_PHP_VERSION##"
 fxMessage "Apache:    ##$WSU_MAP_NEED_APACHE_HTTPD##"
 fxMessage "Framework: ##$WSU_MAP_FRAMEWORK##"
+fxMessage "Varnish:   ##$WSU_MAP_NEED_VARNISH##"
 if [ ! -z "${WSU_MAP_NODEJS_PORT}" ]; then
   fxMessage "Node port: ##$WSU_MAP_NODEJS_PORT##"
 fi
@@ -372,6 +402,18 @@ else
 fi
 
 
+fxTitle "🪣 Dealing with Varnish config files..."
+if [ "${WSU_MAP_NEED_VARNISH}" != "1" ]; then
+
+  rm -f ${WSU_MAP_TMP_DIR}config/custom/varnish.vcl ${WSU_MAP_TMP_DIR}config/custom/varnish.service
+  fxOK "Files removed"
+
+else
+
+  fxOK "Files kept"
+fi
+
+
 fxTitle "🦹 Applying customization for ##${WSU_MAP_FRAMEWORK}## framework..."
 for WSU_MAP_UNCHOSEN_FRAMEWORK in "${WSU_MAP_UNCHOSEN_FRAMEWORKS[@]}"; do
   rm -f \
@@ -400,16 +442,14 @@ fi
 
 if [ "${WSU_MAP_FRAMEWORK}" = "react-router" ] || [ "${WSU_MAP_FRAMEWORK}" = "strapi" ] || [ "${WSU_MAP_FRAMEWORK}" = "python" ]; then
 
-  ## Node.js apps (React Router, Strapi) and Python apps: drop the PHP/Varnish template files that don't apply
+  ## Node.js apps (React Router, Strapi) and Python apps: drop the PHP template files that don't apply
   rm -f \
     ${WSU_MAP_TMP_DIR}.php-version \
     ${WSU_MAP_TMP_DIR}public/wsu.php \
     ${WSU_MAP_TMP_DIR}config/custom/nginx-php-fpm.conf \
     ${WSU_MAP_TMP_DIR}config/custom/php-custom.ini \
     ${WSU_MAP_TMP_DIR}config/custom/php-custom-cli.ini \
-    ${WSU_MAP_TMP_DIR}config/custom/php-fpm.conf \
-    ${WSU_MAP_TMP_DIR}config/custom/varnish.vcl \
-    ${WSU_MAP_TMP_DIR}config/custom/varnish.service
+    ${WSU_MAP_TMP_DIR}config/custom/php-fpm.conf
 fi
 
 if [ "${WSU_MAP_FRAMEWORK}" = "python" ] && [ ! -s "${WSU_MAP_TMP_DIR}.python-version" ]; then
