@@ -406,7 +406,14 @@ fxTitle "🪣 Dealing with Varnish config files..."
 if [ "${WSU_MAP_NEED_VARNISH}" != "1" ]; then
 
   rm -f ${WSU_MAP_TMP_DIR}config/custom/varnish.vcl ${WSU_MAP_TMP_DIR}config/custom/varnish.service
-  fxOK "Files removed"
+
+  ## the "Varnish backend" server{} (prod, staging) and the commented SSL terminator (staging)
+  for WSU_MAP_NGINX_CONF in ${WSU_MAP_TMP_DIR}config/custom/prod/nginx.conf ${WSU_MAP_TMP_DIR}config/custom/staging/nginx.conf; do
+    sed -i -z 's|\n\n## Varnish backend\nserver {[^}]*}\n||' "${WSU_MAP_NGINX_CONF}"
+    sed -i '/## 🪣 SSL Terminator (frontend) for Varnish/,/^$/d' "${WSU_MAP_NGINX_CONF}"
+  done
+
+  fxOK "Files and Nginx blocks removed"
 
 else
 
