@@ -69,8 +69,8 @@ if [ "${MYSQL_VER}" = "8.4" ]; then
 fi
 
 
-## packages for Ubuntu 26.04 are not available yet
-if [ "${WSU_MYSQL_LSB_RELEASE}" = "resolute" ]; then
+## MySQL 8.0 only: it has no packages for Ubuntu 26.04, use the ones for 24.04
+if [ "${MYSQL_VER}" = "8.0" ] && [ "${WSU_MYSQL_LSB_RELEASE}" = "resolute" ]; then
   WSU_MYSQL_LSB_RELEASE=noble
 fi
 
