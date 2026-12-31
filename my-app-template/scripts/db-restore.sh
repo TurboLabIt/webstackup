@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 🪄 Based on https://github.com/TurboLabIt/webstackup/blob/master/my-app-template/scripts/db-load.sh
+# 🪄 Based on https://github.com/TurboLabIt/webstackup/blob/master/my-app-template/scripts/db-restore.sh
 
 source $(dirname $(readlink -f $0))/script_begin.sh
 

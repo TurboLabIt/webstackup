@@ -27,4 +27,6 @@ export WSU_MAP_NEW_DATABASE_NAME=${WSU_MAP_APP_NAME}
 
 export WSU_MAP_ACTIVATE_SITE=yes
 
-sudo -u root -H -E bash "/usr/local/turbolab.it/webstackup/my-app-template/setup_run.sh"
+## sudo-rs (Ubuntu 26.04) ignores -E: the variables must be named
+sudo -u root -H --preserve-env="$(compgen -e | grep -E '^(WSU_MAP|GIT_CLONE)_' | paste -sd,)" \
+  bash "/usr/local/turbolab.it/webstackup/my-app-template/setup_run.sh"

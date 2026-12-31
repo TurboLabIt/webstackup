@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ### EMAIL TOOLS GUI by WEBSTACKUP
-# https://github.com/TurboLabIt/webstackup/tree/master/script/email/zzmail.sh
+# https://github.com/TurboLabIt/webstackup/tree/master/script/mail/zzmail.sh
 
 TITLE="Email server management GUI"
 OPTIONS=(

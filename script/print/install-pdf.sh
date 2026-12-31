@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ### AUTOMATIC PDF SUPPORT INSTALLER BY WEBSTACKUP
-# https://github.com/TurboLabIt/webstackup/tree/master/script/print/pdf-install.sh
+# https://github.com/TurboLabIt/webstackup/tree/master/script/print/install-pdf.sh
 #
 # sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/print/install-pdf.sh | sudo bash
 #

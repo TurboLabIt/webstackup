@@ -32,9 +32,9 @@ chown root:root /etc/postfix/sasl_passw* && chmod u=rw,go= /etc/postfix/sasl_pas
 service postfix restart && service postfix status --no-pager
 
 
-if [ -f "${WEBSTACKUP_SCRIPT_DIR}mail/send-test-email.sh" ]; then
+if [ -f "/usr/local/turbolab.it/webstackup/script/mail/send-test-email.sh" ]; then
 
-  bash ${WEBSTACKUP_SCRIPT_DIR}mail/send-test-email.sh
+  bash "/usr/local/turbolab.it/webstackup/script/mail/send-test-email.sh"
 
 else
 

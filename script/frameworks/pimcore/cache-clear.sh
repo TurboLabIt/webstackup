@@ -39,7 +39,7 @@ if [ -z "${FAST_CACHE_CLEAR}" ]; then
   #fi
   
   fxTitle "🐧 Setting permissions..."
-  ## https://pimcore.com/docs/pimcore/current/Development_Documentation/Installation_and_Upgrade/System_Setup_and_Hosting/File_Permissions.html
+  ## https://docs.pimcore.com/platform/2025.4/Pimcore/Installation_and_Upgrade/System_Setup_and_Hosting/File_Permissions
   sudo -b chown -R www-data:www-data ${PROJECT_DIR}var/admin ${PROJECT_DIR}public/var > /dev/null 2>&1
   sudo -b chmod ug+x ${PROJECT_DIR}bin/* > /dev/null 2>&1
   sudo -b chmod 777 ${PROJECT_DIR}var ${PROJECT_DIR}public/var -R > /dev/null 2>&1
@@ -60,7 +60,7 @@ if [ -z "${FAST_CACHE_CLEAR}" ]; then
   fi
   
   fxTitle "↗ Pushing current PHP classes to database..."
-  # https://pimcore.com/docs/pimcore/current/Development_Documentation/Deployment/Deployment_Tools.html  
+  # https://docs.pimcore.com/platform/Pimcore/Deployment_Recommendations/Deployment_Tools  
   wsuSymfony console pimcore:deployment:classes-rebuild --create-classes
   wsuSymfony console pimcore:deployment:classes-rebuild
 
@@ -71,7 +71,7 @@ fi
 
 
 fxTitle "🌊 Pimcore cache:clear..."
-# https://pimcore.com/docs/pimcore/current/Development_Documentation/Deployment/Deployment_Tools.html#page_Potentially-useful-commands
+# https://docs.pimcore.com/platform/Pimcore/Deployment_Recommendations/Deployment_Tools#useful-deployment-commands
 sudo -u www-data -H symfony console pimcore:cache:clear
 sudo chmod 777 "${PROJECT_DIR}var/cache" -R
 sudo -u www-data -H symfony console cache:clear

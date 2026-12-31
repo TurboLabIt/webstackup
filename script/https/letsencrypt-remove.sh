@@ -35,7 +35,7 @@ fxTitle "Reloading services..."
 if [ -f /usr/local/turbolab.it/webstackup/script/https/certificate-renewal-action.sh ]; then
   source /usr/local/turbolab.it/webstackup/script/https/certificate-renewal-action.sh
 else
-  curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/letsencrypt-remove.sh | sudo bash
+  curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/https/certificate-renewal-action.sh | sudo bash
 fi
 
 

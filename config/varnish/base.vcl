@@ -112,7 +112,7 @@ sub wsu_wp_purge_from_whitelist {
 sub wsu_pipe_unvarnishable_paths {
 
   # Check if the request URL starts with "/.well-known/"
-  if (req.url ~ "^/\\.well-known/") {
+  if (req.url ~ "^/\.well-known/") {
     return (pipe);
   }
 }

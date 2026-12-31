@@ -136,7 +136,7 @@ fi
 
 fxTitle "Sending the actual email (finally!)..."
 ## https://serverfault.com/q/1152427/188704
-## https://www.telemessage.com/developer/faq/how-do-i-encode-non-ascii-characters-in-an-email-subject-line/
+## https://web.archive.org/web/2022/https://www.telemessage.com/developer/faq/how-do-i-encode-non-ascii-characters-in-an-email-subject-line/
 EMAIL_SUBJECT=$(echo "🧪 Test email sent from $(hostname) 🧪" | base64 -w0)
 echo "Hi! This is a test sent from $(hostname) on $(date) (server-time)" | \
   mail -s "=?utf-8?B?${EMAIL_SUBJECT}?=" -a \

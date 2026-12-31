@@ -1,7 +1,7 @@
 ### Create a new Pimcore project automatically by WEBSTACKUP
 ## This script must be sourced! Example: https://github.com/TurboLabIt/webstackup/blob/master/my-app-template/scripts/pimcore-install.sh
 ##
-## Based on: https://pimcore.com/docs/pimcore/current/Development_Documentation/Getting_Started/Installation.html
+## Based on: https://docs.pimcore.com/platform/2025.4/Pimcore/Getting_Started/Installation/Webserver_Installation
 
 ### Variables:
 # APP_NAME
@@ -41,8 +41,8 @@ if [ -z "${APP_NAME}" ] || [ -z "${PROJECT_DIR}" ] || [ -z "${SITE_URL}" ] || \
   MYSQL_DB_NAME:           ##${MYSQL_DB_NAME}##
 
   PIMCORE_ADMIN_USERNAME:  ##${PIMCORE_ADMIN_USERNAME}##
-  PIMCORE_ADMIN_NEW_SLUG:  ##${PIMCORE_ADMIN_NEW_SLUG}##"
-  PIMCORE_LOCALE:          ##${PIMCORE_LOCALE}##
+  PIMCORE_ADMIN_NEW_SLUG:  ##${PIMCORE_ADMIN_NEW_SLUG}##
+  PIMCORE_LOCALE:          ##${PIMCORE_LOCALE}##"
   exit
 fi
 

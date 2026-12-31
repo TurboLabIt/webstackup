@@ -12,7 +12,7 @@
 # ⚠ OLLAMA_HOST=0.0.0.0 exposes the (auth-less) API on every interface!
 #   On servers with a public IP, firewall port 11434
 #
-# 📚 https://github.com/ollama/ollama/blob/main/docs/faq.md#how-do-i-configure-ollama-server
+# 📚 https://docs.ollama.com/faq#how-do-i-configure-ollama-server
 
 [Service]
 Environment="OLLAMA_HOST=0.0.0.0"

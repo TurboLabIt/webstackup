@@ -138,7 +138,7 @@ curl -s -X PUT "https://${OPENSEARCH_HOST}:${OPENSEARCH_PORT}/_plugins/_security
 
 curl -s -X PUT "https://${OPENSEARCH_HOST}:${OPENSEARCH_PORT}/_plugins/_security/api/rolesmapping/${OPENSEARCH_USER}_access" \
   -u "admin:${OPENSEARCH_ADMIN_PASSWORD}" -H "Content-Type: application/json" \
-  -d '{"users": ["${OPENSEARCH_USER}"]}' --insecure | jq
+  -d "{\"users\": [\"${OPENSEARCH_USER}\"]}" --insecure | jq
 
 
 fxTitle "Testing (admin)..."

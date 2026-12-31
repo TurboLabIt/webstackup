@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ### GUIDED PROJECT CLONING AND STARTUP BY WEBSTACKUP
-# https://github.com/TurboLabIt/webstackup/tree/master/script/filesystem/git_cloner.sh
+# https://github.com/TurboLabIt/webstackup/tree/master/script/filesystem/git-clone-a-webapp.sh
 #
 
 echo ""
