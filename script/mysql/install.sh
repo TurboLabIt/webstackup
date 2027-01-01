@@ -41,8 +41,7 @@ fi
 
 fxTitle "Installing prerequisites..."
 ## without gpg (Ubuntu minimal) the key isn't imported, apt ignores the repo and installs the MySQL of the distribution
-## 0 = always: the "apt purge" above has just rebuilt the file by which fxAptUpdate tells the age of the cache
-fxAptUpdate 0
+fxAptUpdate
 apt install curl gnupg2 ca-certificates lsb-release -y
 
 
