@@ -21,7 +21,8 @@ rootCheck
 
 fxTitle "Removing MySQL..."
 service mysql stop
-DEBIAN_FRONTEND=noninteractive apt purge --auto-remove mysql* -y
+## quotes: without them, a mysql.sh in the current directory would be used as the name of the package to remove
+DEBIAN_FRONTEND=noninteractive apt purge --auto-remove 'mysql*' -y
 
 
 fxTitle "Removing data..."

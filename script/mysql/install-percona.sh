@@ -18,7 +18,9 @@ fxHeader "💿 Percona installer"
 rootCheck
 
 fxTitle "Removing any old previous instance..."
-apt purge --auto-remove mysql* -y
+## noninteractive and quotes: the reasons are in install.sh. The existing databases are kept: use remove.sh to delete them
+## percona-server*: without it, running this script again deletes the configuration of Percona, which doesn't start anymore
+DEBIAN_FRONTEND=noninteractive apt purge --auto-remove 'mysql*' 'percona-server*' -y
 rm -rf /etc/mysql
 
 fxTitle "Installing..."
@@ -27,7 +29,10 @@ sudo apt install curl gnupg2 lsb-release -y && \
   curl -Lo /tmp/percona-release_latest.generic_all.deb https://repo.percona.com/apt/percona-release_latest.generic_all.deb && \
   sudo apt install /tmp/percona-release_latest.generic_all.deb -y && \
   fxAptUpdate 0 && sudo percona-release setup ps-84-lts && sudo percona-release enable ps-84-lts release && \
-  fxAptUpdate 0 && sudo apt install percona-server-server -y
+  fxAptUpdate 0 && sudo DEBIAN_FRONTEND=noninteractive apt install percona-server-server -y
+
+## noninteractive: nobody is asked for a root password. With no databases to keep, Percona lets the Linux root user in without it
+fxImportantMessage "New installation: no root password, log in with \"sudo mysql\". Existing databases: the users and passwords have not changed"
 
 
 fxTitle "Restarting MySQL"
