@@ -2,7 +2,7 @@
 ### AUTOMATIC MYSQL INSTALL BY WEBSTACKUP
 # https://github.com/TurboLabIt/webstackup/tree/master/script/mysql/install.sh
 #
-# sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/mysql/install.sh | sudo MYSQL_VER=8.4 bash
+# sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/mysql/install.sh | sudo MYSQL_VER=9.7 bash
 #
 # Based on: https://turbolab.it/1381
 
@@ -31,7 +31,7 @@ curl https://raw.githubusercontent.com/TurboLabIt/webstackup/refs/heads/master/c
 fxTitle "Selecting the version..."
 if [ -z "${MYSQL_VER}" ]; then
 
-  MYSQL_VER=8.4
+  MYSQL_VER=9.7
   fxImportantMessage "MYSQL_VER is not set - defaulting to MySQL ${MYSQL_VER}"
 
 else
@@ -64,8 +64,8 @@ else
   fxInfo "Detected version: ${WSU_MYSQL_LSB_RELEASE}"
 fi
 
-if [ "${MYSQL_VER}" = "8.4" ]; then
-  MYSQL_VER=8.4-lts
+if [ "${MYSQL_VER}" = "8.4" ] || [ "${MYSQL_VER}" = "9.7" ]; then
+  MYSQL_VER=${MYSQL_VER}-lts
 fi
 
 
@@ -150,6 +150,13 @@ fxMessage "$(cat "${MYSQL_CREDENTIALS_FULLPATH}")"
 fxTitle "Restarting MySQL"
 service mysql restart
 systemctl --no-pager status mysql
+
+## MySQL 9.6+ only: MD5() and SHA1() are no longer built-in, but some apps use them in their queries (PrestaShop's newsletter module)
+if [ -f /usr/lib/mysql/plugin/component_classic_hashing.so ]; then
+
+  fxTitle "Enabling the MD5() and SHA1() SQL functions..."
+  mysql -u root -p"${MYSQL_ROOT_PASSWORD}" -h localhost -e "INSTALL COMPONENT 'file://component_classic_hashing'; SELECT MD5('webstackup');"
+fi
 
 if [ -f /usr/local/turbolab.it/webstackup/config/cron/mysql ]; then
   cp /usr/local/turbolab.it/webstackup/config/cron/mysql /etc/cron.d/webstackup_mysql

@@ -97,6 +97,16 @@ log_bin_trust_function_creators = 1
 max_allowed_packet = 1G
 
 
+## Disable GTIDs
+# ON by default since MySQL 9.5. mysqldump would write the GTIDs to the dump, and the same server would then
+# refuse to import it: ERROR 3546, @@GLOBAL.GTID_PURGED cannot be changed
+# https://dev.mysql.com/doc/refman/9.7/en/replication-options-gtids.html
+#
+# Check: select @@GLOBAL.gtid_mode;
+gtid_mode = OFF
+enforce_gtid_consistency = OFF
+
+
 ## The General Query Log
 # https://dev.mysql.com/doc/refman/8.0/en/query-log.html
 # This SLOWS DOWN MySQL! Enable for debugging only!
