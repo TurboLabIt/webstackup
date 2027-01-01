@@ -5,9 +5,9 @@ APP_NAME="my-app"
 PROJECT_FRAMEWORK=my-app-framework
 MAGENTO_STATIC_CONTENT_DEPLOY="MyCompany/my-app en_US it_IT fr_FR de_DE en_GB es_ES"
 PIMCORE_ECOMMERECE_BUNDLE_ENABLED=1
-## Node.js version for the builds: `n` switches to it before each one (24 = latest 24.x, 24.20.0 = exactly that one).
+## Node.js version for the builds: `n` switches to it before each one (26 = latest 26.x, 26.15.0 = exactly that one).
 ## Without it, they run on whatever `n` installed last, which apt never updates. NODEJS_VER in webstackup.conf is for the server installer only
-NODEJS_VER=24
+NODEJS_VER=26
 ## Node.js apps only (react-router, strapi): the port the app listens on behind Nginx, set by my-app-template
 ## Keep it in sync with $proxy_pass_target in config/custom/nginx.conf (and with PORT in .env for Strapi)
 NODEJS_PORT=my-app-node-port
