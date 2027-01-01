@@ -225,6 +225,13 @@ sudo rm -f /etc/cron.d/${APP_NAME}
 fxTitle "🧹 Removing ${APP_NAME}_${APP_ENV} cron files..."
 sudo rm -f /etc/cron.d/${APP_NAME}_${APP_ENV}
 
+## cron ignores a file with a dot in its name, so the files of an app like "example.com" are copied as "example_com".
+## Not with DEPLOY_COPY_CRON=0: nothing would copy them back
+if [ "${APP_NAME//./_}" != "${APP_NAME}" ] && [ "${DEPLOY_COPY_CRON}" != 0 ]; then
+  fxTitle "🧹 Removing ${APP_NAME//./_} cron files..."
+  sudo rm -f "/etc/cron.d/${APP_NAME//./_}" "/etc/cron.d/${APP_NAME//./_}_${APP_ENV}"
+fi
+
 fxTitle "📂 Listing /etc/cron.d/..."
 ls -l "/etc/cron.d/"
 
