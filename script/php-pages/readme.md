@@ -21,7 +21,8 @@ To activate the autodeploy routine on your staging env:
    to `my-app/<webroot>` directory
    
 1. run a test commit on `my-app` and merge it to staging.
-   As soon as the webhook runs, `my-app` should autodeploy (via `script/deploy.sh fast`)
+   Within a minute of the webhook, `my-app` should autodeploy (via `scripts/deploy.sh`).
+   A push that arrives during a deploy waits for it to end: that's what `flock` is for, in the cron line
 
 
 Please check the HTTP status code of `autodeploy-async.php`:
