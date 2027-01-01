@@ -18,8 +18,22 @@ fxHeader "💿 MySQL installer"
 rootCheck
 
 fxTitle "Removing any old previous instance..."
-apt purge --auto-remove mysql* -y
+## noninteractive: the package asks whether to delete the databases, but the keyboard doesn't reach it when this script
+## is piped into sudo, and killing the question counts as a "yes". The default answer is "no": use remove.sh to delete them
+## quotes: without them, a mysql.sh in the current directory would be used as the name of the package to remove
+DEBIAN_FRONTEND=noninteractive apt purge --auto-remove 'mysql*' -y
 rm -rf /etc/mysql
+
+## same check as the package: with any file in here, it doesn't create a new instance and it ignores the new root password
+if [ -n "$(ls -A /var/lib/mysql 2>/dev/null)" ]; then
+
+  WSU_MYSQL_DATA_KEPT=1
+  fxImportantMessage "Existing databases found in /var/lib/mysql: they are kept, together with their users and passwords"
+
+else
+
+  WSU_MYSQL_DATA_KEPT=0
+fi
 
 
 fxTitle "Import an official signing key..."
@@ -104,7 +118,7 @@ debconf-set-selections <<< "mysql-community-server mysql-server/default-auth-ove
 
 fxTitle "Installing..."
 fxAptUpdate 0
-apt install mysql-server mysql-client -y -qq
+DEBIAN_FRONTEND=noninteractive apt install mysql-server mysql-client -y -qq
   
 fxTitle "Enabling Webstackup custom config for MySQL..."
 WSU_MYSQL_SOURCE_CONFIG=${WEBSTACKUP_INSTALL_DIR}config/mysql/mysql.cnf
@@ -135,17 +149,37 @@ chmod u=rw,go=r /etc/mysql/mysql.conf.d/*.cnf
 
 MYSQL_CREDENTIALS_DIR="/etc/turbolab.it/"
 MYSQL_CREDENTIALS_FULLPATH="${MYSQL_CREDENTIALS_DIR}mysql.conf"
-fxTitle "Saving MySQL root credentials to ${MYSQL_CREDENTIALS_FULLPATH}..."
 
-mkdir -p "$MYSQL_CREDENTIALS_DIR"
-echo "MYSQL_USER='root'" > "${MYSQL_CREDENTIALS_FULLPATH}"
-echo "MYSQL_PASSWORD='$MYSQL_ROOT_PASSWORD'" >> "${MYSQL_CREDENTIALS_FULLPATH}"
-echo "MYSQL_HOST=localhost" >> "${MYSQL_CREDENTIALS_FULLPATH}"
-    
-chown root:root "${MYSQL_CREDENTIALS_FULLPATH}"
-chmod u=rw,go= "${MYSQL_CREDENTIALS_FULLPATH}"
-  
-fxMessage "$(cat "${MYSQL_CREDENTIALS_FULLPATH}")"
+if [ "${WSU_MYSQL_DATA_KEPT}" = 0 ]; then
+
+  fxTitle "Saving MySQL root credentials to ${MYSQL_CREDENTIALS_FULLPATH}..."
+
+  mkdir -p "$MYSQL_CREDENTIALS_DIR"
+  echo "MYSQL_USER='root'" > "${MYSQL_CREDENTIALS_FULLPATH}"
+  echo "MYSQL_PASSWORD='$MYSQL_ROOT_PASSWORD'" >> "${MYSQL_CREDENTIALS_FULLPATH}"
+  echo "MYSQL_HOST=localhost" >> "${MYSQL_CREDENTIALS_FULLPATH}"
+
+  chown root:root "${MYSQL_CREDENTIALS_FULLPATH}"
+  chmod u=rw,go= "${MYSQL_CREDENTIALS_FULLPATH}"
+
+  fxMessage "$(cat "${MYSQL_CREDENTIALS_FULLPATH}")"
+
+else
+
+  fxTitle "Keeping the existing MySQL root credentials..."
+  MYSQL_ROOT_PASSWORD=
+
+  if [ -f "${MYSQL_CREDENTIALS_FULLPATH}" ]; then
+
+    source "${MYSQL_CREDENTIALS_FULLPATH}"
+    MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
+    fxInfo "The root password has not changed: ${MYSQL_CREDENTIALS_FULLPATH} is left as it is"
+
+  else
+
+    fxWarning "The root password has not changed, but ${MYSQL_CREDENTIALS_FULLPATH} doesn't exist: you must create it"
+  fi
+fi
 
 fxTitle "Restarting MySQL"
 service mysql restart
@@ -155,7 +189,12 @@ systemctl --no-pager status mysql
 if [ -f /usr/lib/mysql/plugin/component_classic_hashing.so ]; then
 
   fxTitle "Enabling the MD5() and SHA1() SQL functions..."
-  mysql -u root -p"${MYSQL_ROOT_PASSWORD}" -h localhost -e "INSTALL COMPONENT 'file://component_classic_hashing'; SELECT MD5('webstackup');"
+  ## --password=, not -p: if the password is empty, -p asks for it
+  WSU_MYSQL_ROOT=(mysql -u root --password="${MYSQL_ROOT_PASSWORD}" -h localhost)
+
+  ## already enabled when the kept databases come from MySQL 9.6+
+  "${WSU_MYSQL_ROOT[@]}" -e "SELECT MD5('webstackup');" 2>/dev/null || \
+    "${WSU_MYSQL_ROOT[@]}" -e "INSTALL COMPONENT 'file://component_classic_hashing'; SELECT MD5('webstackup');"
 fi
 
 if [ -f /usr/local/turbolab.it/webstackup/config/cron/mysql ]; then
