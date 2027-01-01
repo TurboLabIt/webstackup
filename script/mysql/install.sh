@@ -18,6 +18,9 @@ fxHeader "💿 MySQL installer"
 rootCheck
 
 fxTitle "Removing any old previous instance..."
+## the old repo goes first: if it's broken, apt refuses to remove or install anything
+rm -rf /etc/apt/sources.list.d/*mysql*
+
 ## noninteractive: the package asks whether to delete the databases, but the keyboard doesn't reach it when this script
 ## is piped into sudo, and killing the question counts as a "yes". The default answer is "no": use remove.sh to delete them
 ## quotes: without them, a mysql.sh in the current directory would be used as the name of the package to remove
@@ -34,6 +37,13 @@ else
 
   WSU_MYSQL_DATA_KEPT=0
 fi
+
+
+fxTitle "Installing prerequisites..."
+## without gpg (Ubuntu minimal) the key isn't imported, apt ignores the repo and installs the MySQL of the distribution
+## 0 = always: the "apt purge" above has just rebuilt the file by which fxAptUpdate tells the age of the cache
+fxAptUpdate 0
+apt install curl gnupg2 ca-certificates lsb-release -y
 
 
 fxTitle "Import an official signing key..."
@@ -55,7 +65,6 @@ fi
 
 
 fxTitle "Setting up the repo..."
-rm -rf /etc/apt/sources.list.d/*mysql*
 ## https://dev.mysql.com/doc/mysql-apt-repo-quick-guide/en/#apt-repo-fresh-install
 
 WSU_MYSQL_APT_FILE=/etc/apt/sources.list.d/webstackup-mysql.sources
