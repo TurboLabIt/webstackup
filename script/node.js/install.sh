@@ -2,12 +2,12 @@
 ### AUTOMATIC NODE.JS INSTALLER BY WEBSTACKUP
 # https://github.com/TurboLabIt/webstackup/tree/master/script/node.js/install.sh
 #
-# sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/node.js/install.sh | sudo NODEJS_VER=24 bash
+# sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/node.js/install.sh | sudo NODEJS_VER=26 bash
 #
 # Based on: https://github.com/nodesource/distributions/blob/master/README.md#installation-instructions
 
 ## https://github.com/nodesource/distributions/blob/master/README.md#debinstall
-NODEJS_LATEST_VERSION=24
+NODEJS_LATEST_VERSION=26
 
 ## bash-fx
 if [ -f "/usr/local/turbolab.it/bash-fx/bash-fx.sh" ]; then
@@ -76,6 +76,11 @@ fxInfo "The version you requested will be installed later on"
 
 
 fxTitle "Enabling corepack..."
+## Node.js no longer comes with corepack since version 25
+if [ -z "$(command -v corepack)" ]; then
+  npm install -g corepack
+fi
+
 corepack enable
 
 
