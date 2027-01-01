@@ -69,7 +69,8 @@ apt install nodejs -y
 
 
 fxTitle "Current Node.js version..."
-apt policy nodejs
+## apt-cache, not apt: on a terminal, apt 3 opens the list in a pager and waits for a key
+apt-cache policy nodejs
 node --version
 fxInfo "Don't freak out if this is not the version you requested!"
 fxInfo "The version you requested will be installed later on"
