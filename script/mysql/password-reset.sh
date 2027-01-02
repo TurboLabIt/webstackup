@@ -4,7 +4,7 @@
 #
 # sudo apt install curl -y && curl -s https://raw.githubusercontent.com/TurboLabIt/webstackup/master/script/mysql/password-reset.sh | sudo bash
 #
-# Based on: https://turbolab.it/3354 | https://dev.mysql.com/doc/refman/8.0/en/resetting-permissions.html
+# Based on: https://turbolab.it/3354 | https://dev.mysql.com/doc/refman/9.7/en/resetting-permissions.html
 
 ## bash-fx
 if [ -f "/usr/local/turbolab.it/bash-fx/bash-fx.sh" ]; then
@@ -46,8 +46,9 @@ chmod u=rwx,go= "${MYSQL_PASSWD_RESET_FILE}"
 
 
 fxTitle "📜 Adding content to the MySQL init file..."
+## without WITH the account keeps its plugin: no password with auth_socket, an error with mysql_native_password on MySQL 9
 echo \
-  "ALTER USER '${NEW_MYSQL_USER}'@'${NEW_MYSQL_USER_FROM_HOST}' IDENTIFIED BY '${NEW_MYSQL_PASSWORD}';" \
+  "ALTER USER '${NEW_MYSQL_USER}'@'${NEW_MYSQL_USER_FROM_HOST}' IDENTIFIED WITH caching_sha2_password BY '${NEW_MYSQL_PASSWORD}';" \
   > "${MYSQL_PASSWD_RESET_FILE}"
 
 fxMessage "$(cat ${MYSQL_PASSWD_RESET_FILE})"
@@ -73,6 +74,9 @@ chmod u=rwx,go= "${MYSQL_PASSWD_RESET_FILE}"
 
 
 fxTitle "🎡 Starting MySQL as application..."
+## Ubuntu's own package removes this folder when the service stops
+mkdir -p /var/run/mysqld
+chown mysql:mysql /var/run/mysqld
 sudo -u mysql -H mysqld --skip-networking --init-file="${MYSQL_PASSWD_RESET_FILE}" &
 fxCountdown 15
 
